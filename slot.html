@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ラグビーポジション占いスロット</title>
+<style>
+  :root{
+    --pitch:#0E3B2E;
+    --pitch-deep:#071F18;
+    --chalk:#F2EFE6;
+    --chalk-dim:#B9B6A8;
+    --leather:#C9622B;
+    --leather-dark:#8A3F16;
+    --gold:#E9B44C;
+    --win-cream:#F6F1E3;
+    --ink:#1E241F;
+    --gothic:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",'Zen Kaku Gothic New',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    background:
+      radial-gradient(ellipse 90% 60% at 50% -10%, rgba(233,180,76,.10), transparent 60%),
+      var(--pitch-deep);
+    color:var(--chalk);
+    font-family:var(--gothic);
+    display:flex; flex-direction:column; align-items:center;
+    min-height:100vh; padding:28px 16px 40px;
+    overflow-x:hidden;
+  }
+  .pitch-lines{position:fixed; inset:0; pointer-events:none; opacity:.5; z-index:0;}
+  .wrap{position:relative; z-index:1; width:100%; max-width:860px;}
+
+  h1{
+    font-weight:900;
+    font-size:clamp(24px, 5vw, 40px); line-height:1.25;
+    text-align:center; color:var(--chalk);
+    margin-bottom:22px;
+  }
+  h1 .accent{color:var(--chalk);}
+
+  .cabinet{
+    background:linear-gradient(180deg, #12463666, #0a2d22f2), var(--pitch);
+    border:1px solid rgba(242,239,230,.18);
+    border-radius:22px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08);
+    padding:clamp(14px,3vw,26px);
+  }
+
+  /* ---- 最上部のキックオフ ---- */
+  .kickoff-row{text-align:center; padding:4px 0 18px; border-bottom:1px dashed rgba(242,239,230,.22); margin-bottom:18px;}
+  .kickoff{
+    font-family:var(--gothic); font-weight:900;
+    font-size:clamp(18px,3.2vw,24px);
+    letter-spacing:.3em; padding:14px clamp(28px,7vw,64px) 14px calc(clamp(28px,7vw,64px) + .3em);
+    color:var(--chalk); border:none; border-radius:14px; cursor:pointer;
+    background:linear-gradient(180deg,#d8722f, var(--leather) 55%, var(--leather-dark));
+    box-shadow:0 6px 0 #5f2a0e, 0 12px 22px rgba(0,0,0,.5);
+    transition:transform .06s, box-shadow .06s, filter .2s;
+  }
+  .kickoff:hover{filter:brightness(1.07);}
+  .kickoff:active{transform:translateY(5px); box-shadow:0 1px 0 #5f2a0e;}
+  .kickoff:disabled{filter:grayscale(.6) brightness(.7); cursor:not-allowed;}
+  .kickoff:focus-visible{outline:3px solid var(--gold); outline-offset:3px;}
+
+  /* ---- リール3列 ---- */
+  .reels{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(8px,2vw,18px);}
+  .reel-col{display:flex; flex-direction:column; gap:10px;}
+  .window{
+    position:relative; height:clamp(110px,20vw,150px);
+    background:linear-gradient(180deg,#fffdf4, var(--win-cream) 45%, #e7dfc9);
+    border-radius:12px; overflow:hidden;
+    border:3px solid var(--ink);
+    box-shadow:inset 0 8px 16px rgba(0,0,0,.22), inset 0 -8px 16px rgba(0,0,0,.18), 0 4px 0 rgba(0,0,0,.35);
+  }
+  .window::before{
+    content:""; position:absolute; inset:0; z-index:3; pointer-events:none;
+    background:linear-gradient(180deg, rgba(30,36,31,.28), transparent 22%, transparent 78%, rgba(30,36,31,.30));
+  }
+  .strip{will-change:transform;}
+  .cell{
+    height:clamp(110px,20vw,150px);
+    display:flex; align-items:center; justify-content:center;
+    text-align:center; padding:8px;
+  }
+  .cell .txt{
+    font-size:clamp(13px,2.8vw,19px); font-weight:900; color:var(--ink); line-height:1.3;
+  }
+
+  /* ---- STOPボタン(大きく・押しやすく) ---- */
+  .stop-btn{
+    font-family:var(--gothic); font-weight:900;
+    font-size:clamp(18px,3vw,24px);
+    letter-spacing:.25em; text-indent:.25em;
+    min-height:clamp(60px,10vw,76px);
+    padding:10px 6px; width:100%;
+    color:var(--ink); background:linear-gradient(180deg,#f5c860, var(--gold) 55%, #c98d2a);
+    border:none; border-radius:12px; cursor:pointer;
+    box-shadow:0 6px 0 #8a621c, 0 10px 16px rgba(0,0,0,.4);
+    transition:transform .06s, box-shadow .06s, filter .2s;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  .stop-btn:active{transform:translateY(5px); box-shadow:0 1px 0 #8a621c;}
+  .stop-btn:disabled{
+    filter:grayscale(.7) brightness(.72); cursor:not-allowed;
+    box-shadow:0 6px 0 #4a4a42;
+  }
+  .stop-btn:focus-visible{outline:3px solid var(--chalk); outline-offset:3px;}
+
+  /* ---- 結果 ---- */
+  .result{
+    margin-top:20px; min-height:88px;
+    background:var(--win-cream); color:var(--ink);
+    border-radius:14px; border:3px solid var(--ink);
+    box-shadow:0 5px 0 rgba(0,0,0,.35);
+    display:flex; align-items:center; justify-content:center;
+    padding:16px 18px;
+  }
+  .result .sentence{
+    font-weight:900;
+    font-size:clamp(18px,4vw,28px); line-height:1.35;
+    text-align:center;
+  }
+  .result.idle .sentence{opacity:.35;}
+  .result.show{animation:stampIn .45s cubic-bezier(.2,1.6,.4,1);}
+  @keyframes stampIn{
+    0%{transform:scale(.9); opacity:0;}
+    100%{transform:scale(1); opacity:1;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<svg class="pitch-lines" width="100%" height="100%" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="none" stroke="#F2EFE6" stroke-width="2" stroke-opacity=".10">
+    <circle cx="600" cy="400" r="120"/>
+    <line x1="0" y1="400" x2="1200" y2="400"/>
+    <line x1="600" y1="0" x2="600" y2="800"/>
+    <rect x="80" y="250" width="120" height="300"/>
+    <rect x="1000" y="250" width="120" height="300"/>
+    <line x1="80" y1="0" x2="80" y2="800"/>
+    <line x1="1120" y1="0" x2="1120" y2="800"/>
+  </g>
+</svg>
+
+<div class="wrap">
+  <h1><span class="accent">ラグビーポジション</span><br>占いスロット</h1>
+
+  <div class="cabinet">
+    <div class="kickoff-row">
+      <button class="kickoff" id="kickoff">キックオフ</button>
+    </div>
+
+    <div class="reels">
+      <div class="reel-col">
+        <div class="window"><div class="strip" id="strip0"></div></div>
+        <button class="stop-btn" id="btn0" disabled aria-label="リール1を止める">STOP</button>
+      </div>
+      <div class="reel-col">
+        <div class="window"><div class="strip" id="strip1"></div></div>
+        <button class="stop-btn" id="btn1" disabled aria-label="リール2を止める">STOP</button>
+      </div>
+      <div class="reel-col">
+        <div class="window"><div class="strip" id="strip2"></div></div>
+        <button class="stop-btn" id="btn2" disabled aria-label="リール3を止める">STOP</button>
+      </div>
+    </div>
+
+    <div class="result idle" id="result" aria-live="polite">
+      <div class="sentence" id="sentence">3つのリールを止めて占う!</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ 画像から抽出した言葉 ============ */
+const REELS = [
+  { // ① ポテンシャルナンバー
+    items:[
+      {n:'1', t:'試合だけ来る'}, {n:'2', t:'金で動く'}, {n:'3', t:'世界に羽ばたく'},
+      {n:'4', t:'すぐ脱ぐ'}, {n:'5', t:'頼れる'}, {n:'6', t:'照れ屋の'},
+      {n:'7', t:'チームを救う'}, {n:'8', t:'心優しい'}, {n:'9', t:'潔癖症の'},
+      {n:'0', t:'貧弱な'}
+    ]
+  },
+  { // ② ポジションナンバー
+    items:[
+      {n:'1', t:'プロップ'}, {n:'2', t:'フッカー'}, {n:'3', t:'ロック'},
+      {n:'4', t:'フランカー'}, {n:'5', t:'ナンバーエイト'}, {n:'6', t:'スクラムハーフ'},
+      {n:'7', t:'スタンドオフ'}, {n:'8', t:'センター'}, {n:'9', t:'ウイング'},
+      {n:'0', t:'フルバック'}
+    ]
+  },
+  { // ③ コスメティックナンバー
+    items:[
+      {n:'1', t:'になりたかったな'}, {n:'2', t:'とはワケが違うぜ'}, {n:'3', t:'になる願いは叶う'},
+      {n:'4', t:'の横にいつもいる'}, {n:'5', t:'と間違えられる'}, {n:'6', t:'として大活躍'},
+      {n:'7', t:'の中のひとり'}, {n:'8', t:'っぽい感じ'}, {n:'9', t:'界のパイオニア'},
+      {n:'0', t:'のような違うような'}
+    ]
+  }
+];
+
+/* ============ 意味の通る組み合わせだけに制限 ============
+   ①の言葉 × ③の言葉の相性表(②ポジションはどれでも成立)。
+   停止時にこの表の中から目を選ぶので、必ず意味の通る文になる。 */
+const COMPAT = {
+  0: [0,3,4,6,7],        // 試合だけ来る   → になりたかったな / の横にいつもいる / と間違えられる / の中のひとり / っぽい感じ
+  1: [0,1,4,7],          // 金で動く       → になりたかったな / とはワケが違うぜ / と間違えられる / っぽい感じ
+  2: [0,2,5,8],          // 世界に羽ばたく → になりたかったな / になる願いは叶う / として大活躍 / 界のパイオニア
+  3: [1,4,7,9],          // すぐ脱ぐ       → とはワケが違うぜ / と間違えられる / っぽい感じ / のような違うような
+  4: [0,1,2,3,4,5,6,7,8,9], // 頼れる     → すべて成立
+  5: [0,1,2,3,4,5,6,7,8,9], // 照れ屋の   → すべて成立
+  6: [0,2,5,6,8],        // チームを救う   → になりたかったな / になる願いは叶う / として大活躍 / の中のひとり / 界のパイオニア
+  7: [3,4,6,7,9],        // 心優しい       → の横にいつもいる / と間違えられる / の中のひとり / っぽい感じ / のような違うような
+  8: [1,3,4,6,7],        // 潔癖症の       → とはワケが違うぜ / の横にいつもいる / と間違えられる / の中のひとり / っぽい感じ
+  9: [3,4,7,9,0]         // 貧弱な         → の横にいつもいる / と間違えられる / っぽい感じ / のような違うような / になりたかったな
+};
+
+const N = REELS[0].items.length;
+const loops = 4;
+
+/* ============ リール描画 ============ */
+REELS.forEach((reel, i) => {
+  const strip = document.getElementById('strip' + i);
+  let html = '';
+  for (let L = 0; L < loops; L++) {
+    reel.items.forEach(it => {
+      html += `<div class="cell"><span class="txt">${it.t}</span></div>`;
+    });
+  }
+  strip.innerHTML = html;
+});
+
+const CELL_H = () => document.querySelector('.cell')?.offsetHeight || 140;
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const state = REELS.map(() => ({
+  pos: 0, vel: 0, phase: 'idle', target: null,
+  idx: Math.floor(Math.random() * N), spinning: false,
+}));
+
+function setTransform(i){
+  document.getElementById('strip' + i).style.transform =
+    `translateY(${-state[i].pos % (N * CELL_H())}px)`;
+}
+function snapTo(i){
+  state[i].pos = state[i].idx * CELL_H();
+  setTransform(i);
+}
+state.forEach((_, i) => requestAnimationFrame(() => snapTo(i)));
+
+/* ============ そのリールで選べる目(意味が通るものだけ) ============ */
+function allowedTargets(i){
+  const stopped = state.map(s => s.spinning ? null : s.idx);
+  if (i === 1) return [...Array(N).keys()];          // ②は常に自由
+  const other = (i === 0) ? 2 : 0;                    // ①と③の相性で制限
+  if (stopped[other] !== null){
+    return COMPAT[stopped[other]];
+  }
+  return [...Array(N).keys()];
+}
+
+/* ============ スピンエンジン ============ */
+function spinAll(){
+  state.forEach(s => { s.spinning = true; s.phase = 'accel'; });
+  resultBox.classList.add('idle');
+  updateUI();
+  if (reduced){
+    state.forEach((s, i) => {
+      const allowed = allowedTargets(i);
+      s.idx = allowed[Math.floor(Math.random() * allowed.length)];
+      s.spinning = false; s.phase = 'idle';
+      snapTo(i);
+    });
+    updateUI();
+    checkResult();
+  }
+}
+
+function stopRequest(i){
+  const s = state[i];
+  if (!s.spinning || s.phase === 'decel') return;
+  const allowed = allowedTargets(i);
+  s.idx = allowed[Math.floor(Math.random() * allowed.length)];
+  const cellH = CELL_H();
+  const total = N * cellH;
+  const currentMod = s.pos % total;
+  let dist = (s.idx * cellH) - currentMod;
+  while (dist < cellH * 1.2) dist += total;   // 最低1周弱は走ってから止まる
+  s.target = s.pos + dist;
+  s.phase = 'decel';
+}
+
+function finishReel(i){
+  const s = state[i];
+  s.spinning = false; s.phase = 'idle';
+  snapTo(i);
+  updateUI();
+  checkResult();
+}
+
+function tick(){
+  const cellH = CELL_H();
+  state.forEach((s, i) => {
+    if (s.phase === 'accel'){
+      s.vel += 2.6;
+      s.pos += s.vel;
+      if (s.vel >= 28) s.phase = 'cruise';
+      setTransform(i);
+    } else if (s.phase === 'cruise'){
+      s.pos += s.vel;
+      setTransform(i);
+    } else if (s.phase === 'decel'){
+      const remain = s.target - s.pos;
+      if (remain <= 0.5){ finishReel(i); return; }
+      s.vel = Math.max(2.2, remain * 0.055);
+      s.pos += Math.min(s.vel, remain);
+      setTransform(i);
+    }
+  });
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ============ UI ============ */
+const kickoffBtn = document.getElementById('kickoff');
+const resultBox = document.getElementById('result');
+
+function updateUI(){
+  const anySpin = state.some(s => s.spinning);
+  kickoffBtn.disabled = anySpin;
+  state.forEach((s, i) => {
+    document.getElementById('btn' + i).disabled = !s.spinning;  // ストップしか押せない
+  });
+}
+function checkResult(){
+  if (state.some(s => s.spinning)) return;
+  const picks = state.map((s, i) => REELS[i].items[s.idx]);
+  document.getElementById('sentence').textContent = picks.map(p => p.t).join('');
+  resultBox.classList.remove('idle', 'show');
+  void resultBox.offsetWidth;
+  resultBox.classList.add('show');
+}
+
+kickoffBtn.addEventListener('click', spinAll);
+REELS.forEach((_, i) => {
+  document.getElementById('btn' + i).addEventListener('click', () => stopRequest(i));
+});
+
+updateUI();
+</script>
+</body>
+</html>
